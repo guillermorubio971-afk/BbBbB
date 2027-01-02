@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 void main() => runApp(const StudioMobileApp());
 
@@ -24,25 +24,23 @@ class EditorScreen extends StatefulWidget {
 }
 
 class _EditorScreenState extends State<EditorScreen> {
-  InAppWebViewController? web;
+  late final WebViewController web = WebViewController()
+    ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..loadFlutterAsset('assets/editor.html');
   int tab = 0;
   final tabs = const ['Escena 3D', 'Explorador', 'Propiedades', 'Código'];
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('StudioMobile 0.4', style: TextStyle(fontWeight: FontWeight.bold)),
-      actions: [IconButton(tooltip: 'Restablecer escena', onPressed: () => web?.evaluateJavascript(source: "resetScene()"), icon: const Icon(Icons.refresh))],
+      actions: [IconButton(tooltip: 'Restablecer escena', onPressed: () => web.runJavaScript('resetScene()'), icon: const Icon(Icons.refresh))],
     ),
     body: Column(children: [
-      Expanded(child: InAppWebView(
-        initialFile: 'assets/editor.html',
-        initialSettings: InAppWebViewSettings(javaScriptEnabled: true, transparentBackground: true, allowsInlineMediaPlayback: true),
-        onWebViewCreated: (c) => web = c,
-      )),
+      Expanded(child: WebViewWidget(controller: web)),
       SafeArea(top: false, child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(
         children: List.generate(tabs.length, (i) => Padding(
           padding: const EdgeInsets.all(5), child: ChoiceChip(label: Text(tabs[i]), selected: tab == i,
-            onSelected: (_) { setState(() => tab = i); web?.evaluateJavascript(source: "setPanel('$i')"); }),
+            onSelected: (_) { setState(() => tab = i); web.runJavaScript("setPanel('$i')"); }),
         )),
       )))
     ]),
